@@ -8,8 +8,7 @@ applyTo: '**/*.rs'
 ## 1. Language and Code Formatting
 
 - **Code comments and documentation:** Write all source comments, doc comments
-  (`///`, `//!`), error messages, and log text in English (`en-US`). Provide
-  explanations to the user in chat in Russian (`ru-RU`).
+  (`///`, `//!`), error messages, and log text in English (`en-US`).
 - **Idiomatic style and conventions:** Follow modern idiomatic Rust and standard
   ecosystem conventions (`rustfmt`, Clippy). Do not alter the style or
   formatting of unrelated code sections unless needed.

@@ -1,4 +1,4 @@
-# Agent Instructions Repository
+# :robot: Agent Instructions Repository
 
 A modular collection of reusable, composable instruction sets for AI coding
 assistants and development agents. The repository separates universal
