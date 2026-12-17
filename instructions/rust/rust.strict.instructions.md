@@ -8,7 +8,23 @@ applyTo: '**/*.rs'
 ## 1. Memory, Thread, and Lifecycle Safety
 
 - **No `unsafe`:** Using `unsafe` is strictly forbidden across the entire
-  codebase.
+  codebase; specific cases where `unsafe` may be necessary may be worked out
+  separately as an exception only when applying `safe` logic is impossible —
+  otherwise code must always remain `safe`. When applying an exception, follow
+  these requirements:
+  - explicitly and clearly justify the `unsafe` logic: why it is needed, why a
+    `safe` implementation is impossible or unviable in that case, what
+    invariants must hold, and why the chosen implementation is sound;
+  - scope `unsafe` to the smallest possible block or function and isolate it
+    behind a safe wrapper with a safe contract without leaking `unsafe`
+    preconditions into the public API;
+  - document the invariants and why they hold directly in the code via a
+    `// SAFETY: ...` comment (review notes or external docs do not replace an
+    in-code comment);
+  - cover the behavior with tests (including edge cases and invariants) and run
+    `cargo miri test` where applicable;
+  - record the exception during review (and document recurring patterns in
+    project decision records/ADR where appropriate).
 - **No global mutable state:** Avoid `static mut` and unsafe singletons — pass
   context explicitly or use thread-safe primitives (`OnceLock` / `LazyLock`)
   when global access is justified.
