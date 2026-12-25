@@ -1,5 +1,5 @@
 ---
-description: 'Universal code style guidelines: control flow, naming, modularity, state hygiene, comments, and scoped diffs.'
+description: 'Universal code style guidelines: control flow, naming, modularity, state hygiene, data contracts, comments, and scoped diffs.'
 applyTo: '**/*.rs, **/*.ts, **/*.tsx, **/*.js, **/*.jsx, **/*.py, **/*.cs, **/*.vue, **/*.go, **/*.java, **/*.kt'
 ---
 
@@ -14,12 +14,16 @@ applyTo: '**/*.rs, **/*.ts, **/*.tsx, **/*.js, **/*.jsx, **/*.py, **/*.cs, **/*.
   unconditionally exits (`return`, `break`, `continue`, throw/raise)—the
   following block executes only when the condition is false, resulting in
   flatter, more readable code with identical behavior.
+- **Data-driven dispatch over branching:** Replace repetitive `if / else if`
+  or `switch` chains keyed by tags, types, or commands with lookup tables,
+  dispatch maps, or rule registries when it improves extensibility.
 - **Limit nesting depth:** When three or more levels of nested conditionals or
   loops appear, simplify control flow using guard clauses, condition inversion,
   or extracting a cohesive step.
-- **Explicit branching:** Prefer simple conditionals or pattern matching over
-  nested ternary expressions and short-circuit chains (`&&` / `||`) whenever the
-  intent is not immediately clear.
+- **Explicit branching and no mode flags:** Prefer simple conditionals or
+  pattern matching over nested ternary expressions and short-circuit chains
+  (`&&` / `||`) whenever the intent is not immediately clear. Avoid boolean
+  mode parameters that mask two distinct algorithms in one function.
 
 ## 2. Naming and Constants
 
@@ -37,27 +41,40 @@ applyTo: '**/*.rs, **/*.ts, **/*.tsx, **/*.js, **/*.jsx, **/*.py, **/*.cs, **/*.
 - **One function, one responsibility:** Keep functions focused on a single clear
   step; do not mix parsing, domain logic, I/O, and response formatting in one
   body.
+- **Deep modules over thin wrappers:** Hide implementation complexity behind a
+  minimal interface; avoid micro-functions that merely forward arguments and
+  scatter context.
 - **No artificial fragmentation:** Do not extract a couple of lines into a
   separate wrapper unless it is reused or hides genuinely complex logic.
+- **Single organizing axis per level:** Do not mix orthogonal dimensions
+  (layers, features, entity types) at the same directory/module level; compose
+  them hierarchically.
 - **Readable chains:** Break long expressions and transformation pipelines into
   named intermediate steps when an intermediate result is non-trivial.
 
-## 4. State and Side Effects
+## 4. State, Contracts, and Side Effects
 
 - **Immutability by default:** Do not make variables or parameters mutable
-  unless necessary; narrow the scope of mutable state.
-- **Transparent side effects:** Do not hide input mutation, network/file I/O, or
-  global state changes behind names like `get_*`, `is_*`, or `format_*`.
+  unless necessary; narrow the scope of mutable state and avoid global
+  dependencies.
+- **Parse, don’t validate:** At system boundaries, parse raw inputs into a
+  type-safe or invariant-checked representation instead of re-validating
+  half-valid objects inside the core.
+- **Make illegal states unrepresentable:** Encode invariants and mutually
+  exclusive rules in data models and types rather than conventions or comments.
+- **I/O boundaries and transparent side effects:** Isolate pure logic from
+  network, disk, clocks, and global state; do not hide input mutation or side
+  effects behind names like `get_*`, `is_*`, or `format_*`.
 - **Justified reuse:** Extract duplicated logic when it shares a single reason
-  to change, but do not merge two fragments that merely look similar by
-  coincidence.
+  to change (a single source of truth for rules), but do not merge two
+  fragments that merely look similar by coincidence.
 
-## 5. Comments, Diffs, and Complete Output
+## 5. Comments, Diffs, CI, and Complete Output
 
 - **Explain why, not what:** Use comments to explain intent, invariants, API
-  constraints, and workarounds—not to restate obvious code.
+  constraints, workarounds, and trade-offs—not to restate obvious code.
+- **Automate checks:** Enforce formatting, linting, and tests in automated
+  pipelines/CI so reviews focus on logic and contracts rather than mechanical
+  style.
 - **Scoped diffs:** During targeted edits, apply style rules to new and modified
   code without reformatting neighboring unrelated sections of the file.
-- **Complete output:** When generating or modifying files and code blocks,
-  always output the full snippet without omissions such as
-  `// ... rest of code`.
