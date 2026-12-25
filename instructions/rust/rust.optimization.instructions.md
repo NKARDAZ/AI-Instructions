@@ -35,9 +35,13 @@ readability, safety, or maintainability:
 
 ## 2. Memory, Buffers, and Allocations
 
-- **Buffer reuse:** Clear and reuse `Vec`, `String`, and buffers across loop
-  iterations (`clear()`), and preallocate with `with_capacity` when size is
-  known in advance.
+- **Buffer reuse and reallocation control:** Clear and reuse `Vec`, `String`,
+  and buffers across loop iterations (`clear()`), and preallocate with
+  `with_capacity` or `reserve` when size is known or estimable to minimize
+  repeated reallocations with copying on hot paths. Do not forbid reallocations
+  categorically: allow them under unpredictable growth, on cold paths, or
+  where avoiding them degrades safety, readability, or lacks measurement
+  backing.
 - **Stack buffers:** Use stack buffers or heap-fallback structures (such as
   `SmallVec` / `ArrayVec` or local arrays) for small sizes when backed by
   measurements.
